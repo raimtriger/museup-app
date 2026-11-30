@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D11C1E">
+<title>МЬЮЗАП</title>
+<script src="tg.js"></script>
+<script src="config.js"></script>
+<style>
+@font-face{font-family:LS;src:url(fonts/libserif.ttf);font-display:swap}
+@font-face{font-family:LS;font-weight:700;src:url(fonts/libserif-bold.ttf);font-display:swap}
+/* Екатерина: только строчные, одно слово другим цветом */
+@font-face{font-family:EV;src:url(fonts/ekaterina.ttf);font-display:swap;ascent-override:80%;descent-override:55%;line-gap-override:0%}
+/* Bergamasco: в основном цифры */
+@font-face{font-family:BG;src:url(fonts/bergamasco.otf);font-display:swap}
+:root{--red:#D11C1E;--beige:#CCCDBA;--cream:#F2ECDC;--ink:#1A1515;--mute:#5E574E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font:17px/1.4 LS,serif;background:var(--cream);color:var(--ink)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding:22px 24px 28px}
+.red{background:var(--red);color:var(--cream)}.dark{background:var(--ink);color:var(--cream)}.beige{background:var(--beige);color:var(--ink)}.cream{background:var(--cream);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.logo{width:160px;display:block}
+a{color:inherit;text-decoration:none}
+.back{min-height:44px;display:flex;align-items:center;font-size:15px}
+h1{margin:12px 0 0;font-weight:400;font-size:32px;line-height:1.1;text-transform:uppercase}
+h2{margin:10px 0 0;font-weight:400;font-size:22px;text-transform:uppercase}
+.script{display:block;font:76px/1.15 EV,cursive;text-transform:lowercase;margin:36px 0 4px 48px}
+.num{font-family:BG,LS,serif}
+.btn{min-height:52px;width:100%;display:flex;align-items:center;justify-content:center;border:1px solid currentColor;background:transparent;color:inherit;font:17px LS,serif;cursor:pointer;padding:0 16px;text-align:center}
+.btn.fill{background:var(--red);border-color:var(--red);color:var(--cream)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.btn.light{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+.btn.small{width:auto;min-height:44px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:flex;flex-direction:column;font-size:13px;text-transform:uppercase}
+input[type=text],input[type=date],select{width:100%;height:44px;font:17px LS,serif;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--red);border-radius:0;padding:0}
+.check{flex-direction:row;align-items:center;gap:12px;min-height:44px;font-size:15px;text-transform:none}
+.check input{width:22px;height:22px;accent-color:var(--red)}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--red);padding:8px 0}
+.line>div{min-width:0;overflow-wrap:anywhere}
+.sub{font-size:14px;opacity:.8}
+.menu a{display:flex;align-items:center;gap:18px;min-height:76px;border-bottom:1px solid var(--red);font-size:21px;text-transform:uppercase}
+.menu .num{font-size:30px;color:var(--red);width:44px}
+.menu a.off{opacity:.5}
+.drop{min-height:150px;border:1px dashed var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-transform:none;cursor:pointer;font-size:20px}
+.hidden{position:absolute;opacity:0;width:1px;height:1px}
+.tabs{display:flex;gap:8px;overflow-x:auto}
+.tabs button{flex:none;min-width:90px;height:48px;border:0;border-bottom:2px solid #4A423F;background:none;color:inherit;font:24px BG,serif;cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid button{padding:0;border:0;background:#2A2322;aspect-ratio:1;cursor:pointer}
+.grid button:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+nav{position:sticky;bottom:0;display:flex;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;line-height:62px;font-size:15px;color:var(--beige);border-top:2px solid var(--ink)}
+nav a.on{color:var(--cream);border-color:var(--red)}
+.bleed{margin:-22px -24px 0;width:calc(100% + 48px);height:290px;object-fit:cover;object-position:70% 50%}
+.push{margin-top:auto}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:448px;margin:0 auto;padding:14px;background:var(--ink);color:var(--cream);border:1px solid var(--beige);display:none;z-index:9}
+#viewer{position:fixed;inset:0;background:rgba(26,21,21,.97);display:none;flex-direction:column;justify-content:center;gap:16px;padding:16px;z-index:8;color:var(--cream)}
+#viewer img{max-width:100%;max-height:75vh;object-fit:contain;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="viewer"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const TG = window.Telegram && window.Telegram.WebApp;
+const params = new URLSearchParams(location.search);
+const MOCK = params.get('dev') === '1';            // демо без сервера
+const DEVUSER = params.get('devuser');             // локальный тест с сервером в режиме MUSEUP_DEV=1
+const API = (window.MUSEUP_API || '').replace(/\/?$/, '/');
+try { if (TG && TG.initData) { TG.ready(); TG.expand(); } } catch (e) {}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', 4000); }
+const S = { me: null, tracks: [], event: null, picked: null };
+
+/* ---------- сеть ---------- */
+function authHeaders() { return DEVUSER ? {'X-Dev-User': DEVUSER} : {'X-Init-Data': (TG && TG.initData) || ''}; }
+async function api(path, opt = {}) {
+  if (MOCK) return mock(path, opt);
+  const headers = authHeaders();
+  let body = opt.body;
+  if (opt.json) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opt.json); }
+  let r;
+  try { r = await fetch(API + path, {method: opt.method || 'GET', headers, body}); }
+  catch (e) { throw new Error('Нет связи с сервером'); }
+  if (opt.blob && r.ok) return r.blob();
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Ошибка ' + r.status);
+  return data;
+}
+const photoCache = new Map();
+async function photoUrl(id, full) {
+  if (MOCK) return 'img/' + id + '.jpg';
+  const key = id + (full ? '?full=1' : '');
+  if (!photoCache.has(key)) photoCache.set(key, URL.createObjectURL(await api('api/photos/' + key, {blob: true})));
+  return photoCache.get(key);
+}
+
+/* ---------- демо-данные ---------- */
+const DB = {
+  me: {id: 123456789, name: 'Артист', access: params.get('locked') ? 'none' : 'active', owner: true},
+  tracks: [{id: 't1', title: 'Название трека', ext: 'wav', duration: 204}],
+  releases: [{id: 'r1', title: 'Название трека', artist: 'Имя артиста', authors: 'Имя Фамилия', date: '2027-01-15', explicit: 0, status: 'review', comment: ''}],
+  events: [{id: 'e1', date: '2026-11-14', photos: ['guitars', 'duo', 'story']}, {id: 'e2', date: '2026-10-31', photos: ['beam']}],
+  users: [{tg_id: 123450000, name: 'Имя артиста', username: '', access: 'pending'}, {tg_id: 987654321, name: 'Участник', username: '', access: 'active'}]
+};
+async function mock(path, opt) {
+  const m = opt.method || 'GET';
+  if (path === 'api/me') return DB.me;
+  if (path === 'api/access/request') return {access: DB.me.access = 'pending'};
+  if (path === 'api/tracks' && m === 'GET') return DB.tracks;
+  if (path === 'api/releases' && m === 'GET') return DB.releases;
+  if (path === 'api/events') return DB.events;
+  if (path === 'api/admin/users') return DB.users;
+  if (path === 'api/admin/releases') return DB.releases;
+  throw new Error('Демо: действие не сохраняется');
+}
+
+/* ---------- общие куски ---------- */
+const logo = bg => `<img class="logo" src="brand/logo_on_${bg}.svg" alt="МЬЮЗАП">`;
+const header = (bg, back) => `<div class="top">${logo(bg)}${back ? `<a class="back" href="#${back}">Назад</a>` : ''}</div>`;
+const nav = on => `<nav>${[['', 'Студия'], ['releases', 'Релизы'], ['photos', 'Фото'], ...(S.me.owner ? [['admin', 'Админ']] : [])]
+  .map(([h, t]) => `<a href="#${h}" class="${h === on ? 'on' : ''}">${t}</a>`).join('')}</nav>`;
+function page(cls, html, tab) { $('#app').className = cls; $('#app').innerHTML = `<main>${html}</main>${tab === undefined ? '' : nav(tab)}`; window.scrollTo(0, 0); }
+const dur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60) % 60).padStart(2, '0')}`;
+const dm = d => d.slice(8, 10) + '.' + d.slice(5, 7);
+const STATUS = {review: 'на проверке', returned: 'нужна правка', approved: 'одобрен', distributor: 'у дистрибьютора', published: 'на площадках'};
+/* кнопка занята, пока идёт запрос; ошибка уходит в подсказку */
+async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); } finally { btn.disabled = false; } }
+
+/* ---------- экраны ---------- */
+const screens = {};
+
+function locked() {
+  const pending = S.me.access === 'pending';
+  page('red', `<img class="bleed" src="img/beam.jpg" alt="">
+    <img src="brand/logo_on_red.svg" alt="МЬЮЗАП" style="width:100%;margin-top:14px">
+    <h1>Вход для <span class="script" style="color:var(--ink)">своих</span></h1>
+    <div>Для артистов МЬЮЗАП и нашего комьюнити.</div>
+    <div class="line push" style="border-color:var(--cream)"><div>Твой Telegram ID</div><div class="num" style="font-size:26px">${esc(S.me.id)}</div></div>
+    <button class="btn light" id="ask" ${pending ? 'disabled' : ''}>${pending ? 'Заявка отправлена' : 'Запросить доступ'}</button>`);
+  $('#ask').onclick = e => busy(e.target, async () => { S.me.access = (await api('api/access/request', {method: 'POST'})).access; S.me.access === 'active' ? route() : locked(); });
+}
+
+screens[''] = () => {
+  page('red', `${header('red')}<h1 style="font-size:36px">Твоя песня<br>звучит <span class="script" style="color:var(--ink)">дальше</span></h1>
+  <div class="cream" style="margin:10px -24px -28px;padding:22px 24px 28px;flex:1;display:flex;flex-direction:column">
+    <a class="btn ink" href="#upload">Добавить трек</a>
+    <div class="menu">
+      <a class="off" href="#soon"><span class="num">01</span>Анимация обложки</a>
+      <a class="off" href="#soon"><span class="num">02</span>Эдит с текстом</a>
+      <a href="#release"><span class="num">03</span>Релиз на лейбле</a>
+    </div>
+    ${S.tracks.map(t => `<div class="line"><div>${esc(t.title)}<div class="sub">${t.ext.toUpperCase()} · <span class="num">${dur(t.duration)}</span></div></div><button class="btn small" data-del="${esc(t.id)}">Удалить</button></div>`).join('')}
+  </div>`, '');
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirm('Удалить трек?') && busy(b, async () => { await api('api/tracks/' + b.dataset.del, {method: 'DELETE'}); await route(); }));
+};
+
+screens.soon = () => page('dark', `${header('dark', '')}<h1 style="color:var(--beige)">Скоро <span class="script" style="color:var(--red)">оживёт</span></h1>
+  <div>Анимации обложки и эдиты с текстом подключаем следующим обновлением.</div>`);
+
+screens.upload = () => {
+  page('cream', `${header('light', '')}<h1>Новый <span class="script" style="color:var(--red)">трек</span></h1>
+    <label class="drop"><span id="fname">Выбрать файл</span><span class="sub">WAV для релиза, MP3 для эдита</span><input class="hidden" type="file" id="file" accept=".wav,.mp3,audio/*"></label>
+    <label>Название<input type="text" id="title" maxlength="120"></label>
+    <div class="num" id="prog" style="font-size:30px;text-align:center"></div>
+    <button class="btn fill push" id="go" disabled>Загрузить</button>`);
+  let file;
+  $('#file').onchange = e => { file = e.target.files[0]; if (!file) return; $('#fname').textContent = file.name; $('#title').value ||= file.name.replace(/\.\w+$/, ''); $('#go').disabled = false; };
+  $('#go').onclick = e => busy(e.target, async () => {
+    const id = await uploadFile(file, p => $('#prog') && ($('#prog').textContent = p + '%'));
+    await api('api/tracks', {method: 'POST', json: {upload_id: id, title: $('#title').value}});
+    location.hash = ''; toast('Трек загружен');
+  });
+};
+/* куски по 512 КБ с докачкой после обрыва */
+async function uploadFile(file, progress) {
+  if (file.size > 160 * 1024 * 1024) throw new Error('Файл больше 160 МБ');
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([file.name, file.size, file.lastModified].join('|')));
+  const id = [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  let at = (await api('api/uploads/' + id)).size, errors = 0;
+  while (at < file.size) {
+    try { at = (await api(`api/uploads/${id}?offset=${at}`, {method: 'POST', body: file.slice(at, at + 524288)})).size; errors = 0; }
+    catch (e) { if (++errors > 4) throw e; await new Promise(r => setTimeout(r, 1500 * errors)); at = (await api('api/uploads/' + id).catch(() => ({size: at}))).size; }
+    progress(Math.floor(at / file.size * 100));
+  }
+  return id;
+}
+
+screens.release = () => {
+  const wav = S.tracks.filter(t => t.ext === 'wav');
+  page('cream', `${header('light', '')}<h1>Выпустить <span class="script" style="color:var(--red)">релиз</span></h1>
+    ${wav.length ? `<form id="f" style="display:flex;flex-direction:column;gap:14px;flex:1">
+    <label>Трек<select name="track_id">${wav.map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select></label>
+    <label class="drop" style="min-height:80px"><span id="cname">Обложка</span><span class="sub">квадрат от 3000 × 3000</span><input class="hidden" type="file" name="cover" id="cover" accept="image/jpeg,image/png"></label>
+    <label>Название<input type="text" name="title" placeholder="Как на площадках" required></label>
+    <label>Исполнитель<input type="text" name="artist" required></label>
+    <label>Авторы музыки и слов<input type="text" name="authors" placeholder="Имя и фамилия полностью" required></label>
+    <label>Дата выхода<input type="date" name="date" required></label>
+    <label class="check"><input type="checkbox" name="explicit" value="1">Есть мат (пометка 18+)</label>
+    <label class="check"><input type="checkbox" name="rights" value="1" required>Права на трек и обложку мои, прошу выпустить на лейбле МЬЮЗАП</label>
+    <button class="btn fill push">Отправить на проверку</button></form>`
+    : `<div>Сначала добавь трек в WAV.</div><a class="btn fill" href="#upload">Добавить трек</a>`}`);
+  if (!wav.length) return;
+  $('#cover').onchange = e => $('#cname').textContent = e.target.files[0]?.name || 'Обложка';
+  $('#f').onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => {
+    await api('api/releases', {method: 'POST', body: new FormData(e.target)});
+    location.hash = 'releases'; toast('Отправлено на проверку');
+  }); };
+};
+
+screens.releases = async () => {
+  const list = await api('api/releases');
+  const order = ['review', 'approved', 'distributor', 'published'], names = ['Проверка лейблом', 'Одобрен', 'У дистрибьютора', 'На площадках'];
+  page('red', `${header('red')}<h1>Путь твоего <span class="script" style="color:var(--ink)">релиза</span></h1>
+  ${list.length ? list.map(r => `<section><h2>${esc(r.title)}</h2>${r.status === 'returned'
+      ? `<div class="line" style="border-color:var(--cream)"><div>Нужна правка<div class="sub">${esc(r.comment)}</div></div><a class="btn small" href="#release">Исправить</a></div>`
+      : names.map((n, i) => `<div class="line" style="border-color:var(--cream);justify-content:flex-start;opacity:${i <= order.indexOf(r.status) ? 1 : .65}"><div class="num" style="font-size:32px;width:52px;color:${i <= order.indexOf(r.status) ? 'var(--ink)' : 'inherit'}">0${i + 1}</div><div>${n}${i === order.indexOf(r.status) ? '<div class="sub">сейчас здесь</div>' : ''}</div></div>`).join('')}</section>`).join('')
+    : '<div>Пока пусто.</div><a class="btn light" href="#release">Выпустить первый релиз</a>'}`, 'releases');
+};
+
+screens.photos = async () => {
+  const evs = await api('api/events');
+  const ev = evs.find(e => e.id === S.event) || evs[0];
+  page('dark', `${header('dark')}<h1 style="color:var(--beige)">Наши <span class="script" style="color:var(--red)">вечера</span></h1>
+    <div class="tabs">${evs.map(e => `<button data-ev="${esc(e.id)}" aria-pressed="${e === ev}">${dm(e.date)}</button>`).join('')}</div>
+    ${ev && ev.photos.length ? `<div class="grid">${ev.photos.map(p => `<button data-p="${esc(p)}" aria-label="Открыть фото"><img alt="" data-img="${esc(p)}"></button>`).join('')}</div>` : '<div>Фото скоро появятся.</div>'}
+    ${S.me.owner ? `<div class="push" style="display:flex;flex-direction:column;gap:10px"><h2>Добавить фото</h2><label>Дата вечера<input type="date" id="evd" value="${ev ? ev.date : ''}"></label><label class="btn">Выбрать фото<input class="hidden" type="file" id="ph" accept="image/*" multiple></label></div>` : ''}`, 'photos');
+  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { S.event = b.dataset.ev; route(); });
+  document.querySelectorAll('[data-img]').forEach(i => photoUrl(i.dataset.img).then(u => i.src = u).catch(() => {}));
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => view(b.dataset.p));
+  if ($('#ph')) $('#ph').onchange = async e => {
+    const files = [...e.target.files], date = $('#evd').value;
+    if (!date) return toast('Сначала укажи дату вечера');
+    try {
+      const list = await api('api/events', {method: 'POST', json: {date}});
+      S.event = list.find(x => x.date === date).id;
+      for (let i = 0; i < files.length; i++) { toast(`Фото ${i + 1} из ${files.length}`); const fd = new FormData(); fd.append('photo', files[i]); await api(`api/events/${S.event}/photos`, {method: 'POST', body: fd}); }
+      toast('Готово');
+    } catch (err) { toast(err.message); }
+    route();
+  };
+};
+async function view(id) {
+  const v = $('#viewer');
+  v.innerHTML = `<img alt="Фото с вечера"><div class="sub" style="text-align:center">Чтобы сохранить, задержи палец на фото</div><button class="btn" id="vc">Закрыть</button>${S.me.owner ? '<button class="btn" id="vd">Удалить фото</button>' : ''}`;
+  v.style.display = 'flex';
+  $('#vc').onclick = () => v.style.display = 'none';
+  if ($('#vd')) $('#vd').onclick = e => confirm('Удалить фото?') && busy(e.target, async () => { await api('api/photos/' + id, {method: 'DELETE'}); v.style.display = 'none'; route(); });
+  try { v.querySelector('img').src = await photoUrl(id, true); } catch (e) { toast(e.message); }
+}
+
+screens.admin = async () => {
+  if (!S.me.owner) return location.hash = '';
+  const [users, rels] = await Promise.all([api('api/admin/users'), api('api/admin/releases')]);
+  page('cream', `${header('light')}<h1>Доступы</h1>
+    <label>Telegram ID<input type="text" inputmode="numeric" id="tid" placeholder="Например, 123456789"></label>
+    <label>Имя<input type="text" id="tname" placeholder="Как подписать человека"></label>
+    <button class="btn fill" id="grant">Выдать доступ</button>
+    ${users.map(u => `<div class="line"><div>${esc(u.name)}<div class="sub">ID ${esc(u.tg_id)}${u.access === 'pending' ? ' · просит доступ' : ''}</div></div>
+      ${u.access === 'pending' ? `<button class="btn small ink" data-in="${esc(u.tg_id)}">Впустить</button>` : `<button class="btn small" data-out="${esc(u.tg_id)}">Забрать</button>`}</div>`).join('')}
+    <h2>Релизы</h2>${rels.length ? '' : '<div>Заявок пока нет.</div>'}
+    ${rels.map(r => `<section style="border-bottom:1px solid var(--red);padding-bottom:14px;display:flex;flex-direction:column;gap:8px">
+      <div>${esc(r.title)} <span class="sub">· ${esc(r.artist)} · <span class="num">${dm(r.date)}</span></span></div>
+      <label>Статус<select data-st="${esc(r.id)}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <button class="btn small" data-zip="${esc(r.id)}" style="width:100%">Скачать пакет для дистрибьютора</button></section>`).join('')}`, 'admin');
+  const grant = (b, tg_id, name) => busy(b, async () => { await api('api/admin/users', {method: 'POST', json: {tg_id, name}}); route(); });
+  $('#grant').onclick = e => grant(e.target, $('#tid').value.trim(), $('#tname').value.trim());
+  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => grant(b, b.dataset.in, ''));
+  document.querySelectorAll('[data-out]').forEach(b => b.onclick = () => confirm('Забрать доступ?') && busy(b, async () => { await api('api/admin/users/' + b.dataset.out, {method: 'DELETE'}); route(); }));
+  document.querySelectorAll('[data-st]').forEach(s => s.onchange = () => busy(s, async () => {
+    let comment = '';
+    if (s.value === 'returned') { comment = prompt('Что поправить?') || ''; if (!comment) return route(); }
+    await api(`api/admin/releases/${s.dataset.st}/status`, {method: 'POST', json: {status: s.value, comment}}); toast('Статус обновлён');
+  }));
+  document.querySelectorAll('[data-zip]').forEach(b => b.onclick = () => busy(b, async () => {
+    const r = await api(`api/admin/releases/${b.dataset.zip}/package`);
+    const url = new URL(r.path, r.base ? r.base + '/' : new URL(API, location.href)).href;
+    TG && TG.initData ? TG.openLink(url) : window.open(url);
+  }));
+};
+
+async function route() {
+  $('#viewer').style.display = 'none';
+  try {
+    S.me = await api('api/me');
+    if (S.me.access !== 'active') return locked();
+    const name = location.hash.slice(1).startsWith('tgWebApp') ? '' : location.hash.slice(1);
+    if (name === '' || name === 'release') S.tracks = await api('api/tracks');
+    await (screens[name] || screens[''])();
+  } catch (e) {
+    page('red', `${header('red')}<h1>Не открылось</h1><div>${esc(e.message)}</div><button class="btn light" onclick="route()">Повторить</button>`);
+  }
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[Unit]
+Description=MUSEUP APP (mini-app API + bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=museup
+WorkingDirectory=/opt/museup_app
+EnvironmentFile=/opt/museup_app/.env
+ExecStart=/opt/museup_app/venv/bin/uvicorn server.main:app --host 127.0.0.1 --port 8450 --no-access-log
+Restart=always
+RestartSec=5
+Nice=10
+MemoryMax=500M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/museup_app/data
+
+[Install]
+WantedBy=multi-user.target

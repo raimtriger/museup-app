@@ -1,0 +1,4 @@
+starlette>=0.40,<2
+uvicorn>=0.29
+python-multipart>=0.0.9
+Pillow>=10.0
