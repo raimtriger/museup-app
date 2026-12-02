@@ -21,7 +21,7 @@ BOT_TOKEN=$TOKEN
 OWNER_IDS=$OWNER
 WEBAPP_URL=https://raimtriger.github.io/museup-app/
 CORS_ORIGINS=https://raimtriger.github.io
-PUBLIC_URL=
+PUBLIC_URL=https://app.museupshow.ru
 ENV
 )
 fi

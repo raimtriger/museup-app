@@ -1,2 +1,2 @@
-// Адрес API на сервере, например 'https://app.example.ru/'. Заполняется, когда будет домен.
-window.MUSEUP_API = '';
+// Адрес API на сервере (nginx -> 127.0.0.1:8450)
+window.MUSEUP_API = 'https://app.museupshow.ru';
